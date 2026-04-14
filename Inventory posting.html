@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>D365 F&O — Interactive T-Account Builder</title>
+<style>
+:root{--bg:#F8F7F4;--card:#fff;--surface:#F0EFEB;--border:#DDD9D0;--text:#1A1918;--text2:#5C5A54;--text3:#918F88;--accent:#1B5E8A;--accent2:#E6F0F8;--dr:#0B6B50;--dr2:#E1F5ED;--cr:#9A3A1B;--cr2:#FBF0EB;--pnl:#3D7A1A;--pnl2:#EBF3DE;--font:'Segoe UI',system-ui,-apple-system,sans-serif;--r:10px;--rl:14px;--sh:0 1px 3px rgba(0,0,0,.04),0 0 0 .5px rgba(0,0,0,.06)}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.6}
+.hdr{background:linear-gradient(135deg,#0F3557,#1B5E8A 50%,#2A7AB0);color:#fff;padding:2.5rem 2rem 2rem;text-align:center}
+.hdr h1{font-size:1.8rem;font-weight:700;letter-spacing:-.5px}.hdr p{font-size:.92rem;opacity:.8;max-width:560px;margin:.3rem auto 0}
+.hdr .b{display:inline-block;background:rgba(255,255,255,.18);padding:3px 14px;border-radius:20px;font-size:.78rem;margin-top:.7rem}
+.wrap{max-width:1200px;margin:0 auto;padding:1.5rem}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--border);margin-bottom:0;overflow-x:auto}
+.tab{padding:10px 20px;font-size:.86rem;font-weight:600;cursor:pointer;border:none;background:0 0;color:var(--text2);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap;transition:.15s}
+.tab:hover{color:var(--text);background:var(--surface);border-radius:var(--r) var(--r) 0 0}
+.tab.on{color:var(--accent);border-bottom-color:var(--accent);background:var(--card);border-radius:var(--r) var(--r) 0 0}
+.pane{display:none;padding:1.5rem 0}.pane.on{display:block}
+.box{background:var(--card);border:.5px solid var(--border);border-radius:var(--rl);padding:1.5rem;box-shadow:var(--sh);margin-bottom:1.5rem}
+.sl{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--text3);margin-bottom:.75rem}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:5px}
+.f label{font-size:.78rem;color:var(--text2);font-weight:600}
+.f select,.f input[type=number]{height:40px;padding:0 12px;font-size:.86rem;font-family:var(--font);border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
+.f select:focus,.f input:focus{outline:0;border-color:var(--accent);box-shadow:0 0 0 3px rgba(27,94,138,.1)}
+.f select{min-width:260px;cursor:pointer}.f input[type=number]{width:150px}
+.btn{height:40px;padding:0 22px;background:var(--accent);color:#fff;border:none;border-radius:8px;font-size:.86rem;font-weight:600;cursor:pointer;font-family:var(--font)}.btn:hover{background:#14496B}.btn:active{transform:scale(.98)}
+.btn2{height:40px;padding:0 18px;background:0 0;color:var(--text2);border:1px solid var(--border);border-radius:8px;font-size:.82rem;cursor:pointer;font-family:var(--font)}.btn2:hover{background:var(--surface)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:1rem}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;background:var(--surface);border-radius:8px;font-size:.82rem;border:.5px solid var(--border)}
+.chip .a{font-weight:700;color:var(--accent)}.chip .x{cursor:pointer;color:var(--text3);font-size:1.1rem;line-height:1;margin-left:2px}.chip .x:hover{color:#A32D2D}
+.dbox{margin-top:1rem;padding:1rem 1.25rem;background:var(--accent2);border-radius:var(--r);border-left:4px solid var(--accent)}
+.dbox h4{font-size:.86rem;font-weight:700;color:var(--accent);margin-bottom:4px}.dbox p{font-size:.82rem;color:var(--text2)}
+.ec{font-size:.76rem;padding:3px 10px;border-radius:5px;font-weight:600;display:inline-block;margin:2px}.ec.dr{background:var(--dr2);color:var(--dr)}.ec.cr{background:var(--cr2);color:var(--cr)}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.ta{border-radius:var(--r);overflow:hidden;background:var(--card);border:.5px solid var(--border);box-shadow:var(--sh)}
+.th{text-align:center;font-size:.8rem;font-weight:700;padding:8px;color:#fff;background:var(--accent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;position:relative}
+.th .fb{position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:.6rem;padding:2px 6px;border-radius:4px;font-weight:700;background:rgba(255,255,255,.25);color:#fff}
+.tl{display:flex;justify-content:space-between;padding:3px 10px 1px;font-size:.68rem;font-weight:700;color:var(--text3)}
+.tb{display:flex;min-height:50px}.tL,.tR{flex:1;padding:4px 8px}.tL{border-right:2px solid var(--accent)}
+.te{font-size:.73rem;padding:2px 0;display:flex;justify-content:space-between;gap:4px}.te.dr{color:var(--dr)}.te.cr{color:var(--cr)}
+.te .el{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.68rem}.te .ea{font-weight:700;white-space:nowrap}
+.tt{border-top:1.5px solid var(--border);display:flex}.tt .tLt,.tt .tRt{flex:1;padding:5px 8px;font-size:.78rem;font-weight:700}
+.tt .tLt{border-right:2px solid var(--accent);text-align:right;padding-right:8px;color:var(--dr)}.tt .tRt{text-align:right;color:var(--cr)}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:700px){.fg{grid-template-columns:1fr}}
+.fc{background:var(--card);border:.5px solid var(--border);border-radius:var(--rl);padding:1.25rem;box-shadow:var(--sh);overflow:hidden}
+.ft{font-size:1rem;font-weight:700;margin-bottom:12px;padding-bottom:8px;display:flex;align-items:center;gap:8px}
+.ft.bs{color:var(--accent);border-bottom:2.5px solid var(--accent)}.ft.pl{color:var(--pnl);border-bottom:2.5px solid var(--pnl)}
+.fsl{font-size:.7rem;font-weight:700;color:var(--text3);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.fr{display:flex;justify-content:space-between;padding:4px 0;font-size:.84rem}.fr .fv{font-weight:700}.fr .fv.pos{color:var(--dr)}.fr .fv.neg{color:var(--cr)}
+.fd{border-top:1px solid var(--border);margin:6px 0}
+.ftr{display:flex;justify-content:space-between;font-size:.95rem;font-weight:700;padding:6px 0}
+.ftr.g{border-top:2.5px double var(--text);margin-top:4px;padding-top:10px}
+.empty{text-align:center;padding:2rem 1rem;color:var(--text3);font-size:.88rem}
+/* Journal log */
+.jt{width:100%;border-collapse:collapse;font-size:.82rem;margin-top:.5rem}
+.jt th{text-align:left;padding:8px 10px;background:var(--surface);border-bottom:1.5px solid var(--border);font-weight:600;color:var(--text2);font-size:.75rem;text-transform:uppercase;letter-spacing:.3px}
+.jt td{padding:6px 10px;border-bottom:.5px solid var(--border)}.jt tr:last-child td{border-bottom:none}
+.jt .dr-r{color:var(--dr);font-weight:600}.jt .cr-r{color:var(--cr);font-weight:600}
+/* Trial balance */
+.tbt{width:100%;border-collapse:collapse;font-size:.84rem;margin-top:.5rem}
+.tbt th{text-align:left;padding:8px 10px;background:var(--surface);border-bottom:1.5px solid var(--border);font-weight:600;color:var(--text2);font-size:.75rem;text-transform:uppercase;letter-spacing:.3px}
+.tbt th:nth-child(2),.tbt th:nth-child(3),.tbt td:nth-child(2),.tbt td:nth-child(3){text-align:right}
+.tbt td{padding:6px 10px;border-bottom:.5px solid var(--border)}.tbt tr:last-child td{border-bottom:none}
+.tbt .tot td{font-weight:700;border-top:2px solid var(--text);background:var(--surface)}
+.tbt .dr-v{color:var(--dr);font-weight:600}.tbt .cr-v{color:var(--cr);font-weight:600}
+.badge-bs{display:inline-block;background:var(--accent2);color:var(--accent);font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:700;margin-left:4px}
+.badge-pl{display:inline-block;background:var(--pnl2);color:var(--pnl);font-size:.65rem;padding:1px 6px;border-radius:3px;font-weight:700;margin-left:4px}
+.info{padding:.9rem 1.1rem;background:var(--accent2);border-radius:var(--r);border-left:4px solid var(--accent);font-size:.84rem;color:var(--text2);margin-bottom:1.5rem;line-height:1.7}
+.info strong{color:var(--accent)}
+footer{text-align:center;padding:2rem;color:var(--text3);font-size:.76rem;border-top:1px solid var(--border);margin-top:2rem}
+@media(max-width:600px){.hdr h1{font-size:1.3rem}.tab{padding:8px 12px;font-size:.78rem}.f select{min-width:180px}.tg{grid-template-columns:repeat(auto-fill,minmax(165px,1fr))}}
+</style>
+</head>
+<body>
+<div class="hdr"><h1>D365 F&O — Interactive T-Account Builder</h1><p>Select transactions, enter amounts, and instantly see T-accounts, journal entries, trial balance, and financial statement impact</p><div class="b">30+ Posting Types &bull; Journal Log &bull; Trial Balance &bull; BS & P&L</div></div>
+<div class="wrap">
+<div class="tabs">
+<button class="tab on" onclick="sw('build')">T-account builder</button>
+<button class="tab" onclick="sw('journal')">Journal entry log</button>
+<button class="tab" onclick="sw('tb')">Trial balance</button>
+<button class="tab" onclick="sw('fs')">Financial statements</button>
+</div>
+
+<!-- BUILD -->
+<div class="pane on" id="p-build">
+<div class="info"><strong>How to use:</strong> Select a posting type, enter the amount, click "Add entry." Add multiple transactions to see how they interact. All tabs update live.</div>
+<div class="box">
+<div class="sl">Add transactions</div>
+<div class="row">
+<div class="f" style="flex:1.5;min-width:260px"><label>Order / transaction type</label>
+<select id="oType" onchange="showD()">
+<option value="">Select type...</option>
+<optgroup label="Purchase orders"><option value="po_receipt">PO — Product receipt</option><option value="po_invoice">PO — Vendor invoice</option><option value="po_return">PO — Purchase return</option></optgroup>
+<optgroup label="Sales orders"><option value="so_packslip">SO — Packing slip</option><option value="so_invoice">SO — Invoice</option><option value="so_return">SO — Sales return</option><option value="fti">Free text invoice</option></optgroup>
+<optgroup label="Production orders"><option value="prod_pick">Production — Picking list</option><option value="prod_labor">Production — Route/job card</option><option value="prod_raf">Production — Report as finished</option><option value="prod_end">Production — End order</option></optgroup>
+<optgroup label="Transfer orders"><option value="to_ship">Transfer order — Ship</option><option value="to_receive">Transfer order — Receive</option></optgroup>
+<optgroup label="Accounts payable"><option value="ap_pay">Vendor payment</option><option value="ap_pre">Vendor prepayment</option></optgroup>
+<optgroup label="Accounts receivable"><option value="ar_pay">Customer payment</option><option value="ar_pre">Customer prepayment</option><option value="ar_wo">Write-off (bad debt)</option></optgroup>
+<optgroup label="Fixed assets"><option value="fa_acq">FA — Acquisition</option><option value="fa_dep">FA — Depreciation</option><option value="fa_sale">FA — Disposal (sale)</option><option value="fa_scrap">FA — Disposal (scrap)</option></optgroup>
+<optgroup label="Project management"><option value="pj_hr">Project — Hours</option><option value="pj_exp">Project — Expense</option><option value="pj_item">Project — Item</option><option value="pj_rev">Project — Revenue recognition</option></optgroup>
+<optgroup label="Inventory journals"><option value="j_mv_in">Movement — Increase</option><option value="j_mv_out">Movement — Decrease</option><option value="j_adj_in">Adjustment — Increase</option><option value="j_adj_out">Adjustment — Decrease</option><option value="j_cnt_s">Counting — Surplus</option><option value="j_cnt_sh">Counting — Shortage</option><option value="j_xfr">Transfer journal</option><option value="j_bom">BOM journal</option><option value="j_rv_up">Revaluation — Increase</option><option value="j_rv_dn">Revaluation — Decrease</option></optgroup>
+<optgroup label="General ledger"><option value="gl_jnl">General journal</option><option value="gl_fx">FX revaluation</option></optgroup>
+</select></div>
+<div class="f"><label>Amount ($)</label><input type="number" id="amt" min="0.01" step="0.01" placeholder="e.g. 5000"></div>
+<button class="btn" onclick="add()">+ Add entry</button>
+<button class="btn2" onclick="clr()">Clear all</button>
+</div>
+<div id="dB"></div>
+<div class="chips" id="cL"></div>
+</div>
+<div class="box"><div class="sl">T-accounts</div><div class="tg" id="tG"><div class="empty" style="grid-column:1/-1">Add a transaction above to generate T-accounts</div></div></div>
+</div>
+
+<!-- JOURNAL -->
+<div class="pane" id="p-journal">
+<div class="box"><div class="sl">Journal entry log</div><div id="jL"><div class="empty">No entries yet — add transactions in the builder tab</div></div></div>
+</div>
+
+<!-- TRIAL BALANCE -->
+<div class="pane" id="p-tb">
+<div class="box"><div class="sl">Trial balance</div><div id="tbL"><div class="empty">No entries yet — add transactions in the builder tab</div></div></div>
+</div>
+
+<!-- FINANCIAL STATEMENTS -->
+<div class="pane" id="p-fs">
+<div class="box"><div class="sl">Financial statement impact</div><div class="fg" id="fsG">
+<div class="fc"><div class="ft bs">Balance sheet</div><div class="empty">No entries yet</div></div>
+<div class="fc"><div class="ft pl">Profit & loss</div><div class="empty">No entries yet</div></div>
+</div></div>
+</div>
+</div>
+<footer>D365 F&O Interactive T-Account Builder &bull; Based on Microsoft Learn Documentation &bull; April 2026</footer>
+<script>
+function sw(n){document.querySelectorAll('.pane').forEach(e=>e.classList.remove('on'));document.querySelectorAll('.tab').forEach(e=>e.classList.remove('on'));document.getElementById('p-'+n).classList.add('on');document.querySelector(`.tab[onclick="sw('${n}')"]`).classList.add('on');}
+
+const A={
+'Inventory':{fs:'bs',s:'Assets',n:'dr'},'Cost of purchased materials received':{fs:'bs',s:'Assets',n:'dr'},
+'Cost of purchased materials invoiced':{fs:'bs',s:'Assets',n:'dr'},'Purchase accrual':{fs:'bs',s:'Liabilities',n:'cr'},
+'Purchase expend. un-invoiced':{fs:'bs',s:'Liabilities',n:'cr'},'Accounts payable':{fs:'bs',s:'Liabilities',n:'cr'},
+'Accounts receivable':{fs:'bs',s:'Assets',n:'dr'},'Sales revenue':{fs:'pnl',s:'Revenue',n:'cr'},
+'COGS, delivered':{fs:'pnl',s:'Expenses',n:'dr'},'Cost of units delivered':{fs:'bs',s:'Assets',n:'dr'},
+'COGS, invoiced':{fs:'pnl',s:'Expenses',n:'dr'},'Cost of units invoiced':{fs:'bs',s:'Assets',n:'dr'},
+'Raw materials':{fs:'bs',s:'Assets',n:'dr'},'WIP \u2014 materials':{fs:'bs',s:'Assets',n:'dr'},
+'WIP \u2014 labor':{fs:'bs',s:'Assets',n:'dr'},'Resource absorbed':{fs:'pnl',s:'Expenses',n:'cr'},
+'Finished goods':{fs:'bs',s:'Assets',n:'dr'},'WIP \u2014 manufactured':{fs:'bs',s:'Assets',n:'dr'},
+'Cost of materials consumed':{fs:'pnl',s:'Expenses',n:'dr'},'Manufactured cost':{fs:'bs',s:'Assets',n:'dr'},
+'In-transit inventory':{fs:'bs',s:'Assets',n:'dr'},'Inventory (source WH)':{fs:'bs',s:'Assets',n:'dr'},
+'Inventory (dest. WH)':{fs:'bs',s:'Assets',n:'dr'},'Offset account':{fs:'pnl',s:'Expenses',n:'dr'},
+'Inventory profit':{fs:'pnl',s:'Revenue',n:'cr'},'Inventory loss':{fs:'pnl',s:'Expenses',n:'dr'},
+'Counting profit':{fs:'pnl',s:'Revenue',n:'cr'},'Counting loss':{fs:'pnl',s:'Expenses',n:'dr'},
+'Inventory (from WH)':{fs:'bs',s:'Assets',n:'dr'},'Inventory (to WH)':{fs:'bs',s:'Assets',n:'dr'},
+'BOM consumption':{fs:'pnl',s:'Expenses',n:'dr'},'Inventory (components)':{fs:'bs',s:'Assets',n:'dr'},
+'Inventory (finished item)':{fs:'bs',s:'Assets',n:'dr'},'BOM production offset':{fs:'pnl',s:'Revenue',n:'cr'},
+'Bank / cash':{fs:'bs',s:'Assets',n:'dr'},'Vendor prepayment':{fs:'bs',s:'Assets',n:'dr'},
+'Customer prepayment':{fs:'bs',s:'Liabilities',n:'cr'},'Bad debt expense':{fs:'pnl',s:'Expenses',n:'dr'},
+'Fixed asset':{fs:'bs',s:'Assets',n:'dr'},'AP / offset':{fs:'bs',s:'Liabilities',n:'cr'},
+'Depreciation expense':{fs:'pnl',s:'Expenses',n:'dr'},'Accumulated depreciation':{fs:'bs',s:'Assets',n:'cr'},
+'Gain on disposal':{fs:'pnl',s:'Revenue',n:'cr'},'Loss on disposal':{fs:'pnl',s:'Expenses',n:'dr'},
+'Revenue / GL offset':{fs:'pnl',s:'Revenue',n:'cr'},'COGS reversal':{fs:'pnl',s:'Expenses',n:'dr'},
+'Sales revenue reversal':{fs:'pnl',s:'Revenue',n:'cr'},
+'Project cost \u2014 hours':{fs:'pnl',s:'Expenses',n:'dr'},'Payroll allocation':{fs:'pnl',s:'Expenses',n:'cr'},
+'Project cost \u2014 expense':{fs:'pnl',s:'Expenses',n:'dr'},'Ledger / AP offset':{fs:'bs',s:'Liabilities',n:'cr'},
+'Project cost \u2014 item':{fs:'pnl',s:'Expenses',n:'dr'},
+'WIP \u2014 accrued revenue':{fs:'bs',s:'Assets',n:'dr'},'Project revenue':{fs:'pnl',s:'Revenue',n:'cr'},
+'GL account (debit)':{fs:'pnl',s:'Expenses',n:'dr'},'GL account (credit)':{fs:'pnl',s:'Revenue',n:'cr'},
+'Unrealized FX gain/loss':{fs:'pnl',s:'Expenses',n:'dr'},'FX reval. offset':{fs:'bs',s:'Assets',n:'dr'},
+'Revaluation profit':{fs:'pnl',s:'Revenue',n:'cr'},'Revaluation loss':{fs:'pnl',s:'Expenses',n:'dr'},
+};
+
+const D={
+po_receipt:{l:'PO \u2014 Product receipt',d:'Physical posting \u2014 goods received, accrual created.',e:[{a:'Cost of purchased materials received',s:'dr'},{a:'Purchase accrual',s:'cr'}]},
+po_invoice:{l:'PO \u2014 Vendor invoice',d:'Financial posting \u2014 reverses accrual, records AP.',e:[{a:'Cost of purchased materials invoiced',s:'dr'},{a:'Accounts payable',s:'cr'},{a:'Purchase accrual',s:'dr'},{a:'Purchase expend. un-invoiced',s:'cr'}]},
+po_return:{l:'PO \u2014 Purchase return',d:'Reverse receipt/invoice \u2014 inventory down, AP reduced.',e:[{a:'Accounts payable',s:'dr'},{a:'Inventory',s:'cr'}]},
+so_packslip:{l:'SO \u2014 Packing slip',d:'Physical posting \u2014 shipment with clearing accounts.',e:[{a:'COGS, delivered',s:'dr'},{a:'Cost of units delivered',s:'cr'}]},
+so_invoice:{l:'SO \u2014 Invoice',d:'Revenue recognition, COGS, AR posting.',e:[{a:'Accounts receivable',s:'dr'},{a:'Sales revenue',s:'cr'},{a:'COGS, invoiced',s:'dr'},{a:'Cost of units invoiced',s:'cr'}]},
+so_return:{l:'SO \u2014 Sales return',d:'Reverse sale \u2014 AR down, revenue reversed, inventory back.',e:[{a:'Sales revenue reversal',s:'dr'},{a:'Accounts receivable',s:'cr'},{a:'Inventory',s:'dr'},{a:'COGS reversal',s:'cr'}]},
+fti:{l:'Free text invoice',d:'Non-inventory invoice \u2014 you pick the offset GL account.',e:[{a:'Accounts receivable',s:'dr'},{a:'Revenue / GL offset',s:'cr'}]},
+prod_pick:{l:'Production \u2014 Picking list',d:'Materials consumed to WIP.',e:[{a:'WIP \u2014 materials',s:'dr'},{a:'Raw materials',s:'cr'}]},
+prod_labor:{l:'Production \u2014 Route/job card',d:'Labor time recorded to WIP.',e:[{a:'WIP \u2014 labor',s:'dr'},{a:'Resource absorbed',s:'cr'}]},
+prod_raf:{l:'Production \u2014 Report as finished',d:'Finished goods at estimated cost.',e:[{a:'Finished goods',s:'dr'},{a:'WIP \u2014 manufactured',s:'cr'}]},
+prod_end:{l:'Production \u2014 End order',d:'Finalize WIP to actual costs.',e:[{a:'Cost of materials consumed',s:'dr'},{a:'WIP \u2014 materials',s:'cr'},{a:'Manufactured cost',s:'dr'},{a:'WIP \u2014 manufactured',s:'cr'}]},
+to_ship:{l:'Transfer \u2014 Ship',d:'Goods to in-transit from source.',e:[{a:'In-transit inventory',s:'dr'},{a:'Inventory (source WH)',s:'cr'}]},
+to_receive:{l:'Transfer \u2014 Receive',d:'Goods from in-transit to destination.',e:[{a:'Inventory (dest. WH)',s:'dr'},{a:'In-transit inventory',s:'cr'}]},
+ap_pay:{l:'Vendor payment',d:'Pay vendor \u2014 AP down, bank down.',e:[{a:'Accounts payable',s:'dr'},{a:'Bank / cash',s:'cr'}]},
+ap_pre:{l:'Vendor prepayment',d:'Advance to vendor \u2014 prepayment asset.',e:[{a:'Vendor prepayment',s:'dr'},{a:'Bank / cash',s:'cr'}]},
+ar_pay:{l:'Customer payment',d:'Receive payment \u2014 bank up, AR down.',e:[{a:'Bank / cash',s:'dr'},{a:'Accounts receivable',s:'cr'}]},
+ar_pre:{l:'Customer prepayment',d:'Advance from customer \u2014 prepayment liability.',e:[{a:'Bank / cash',s:'dr'},{a:'Customer prepayment',s:'cr'}]},
+ar_wo:{l:'Write-off (bad debt)',d:'Uncollectible AR \u2014 bad debt expense.',e:[{a:'Bad debt expense',s:'dr'},{a:'Accounts receivable',s:'cr'}]},
+fa_acq:{l:'FA \u2014 Acquisition',d:'Capitalize fixed asset cost.',e:[{a:'Fixed asset',s:'dr'},{a:'AP / offset',s:'cr'}]},
+fa_dep:{l:'FA \u2014 Depreciation',d:'Periodic expense reducing book value.',e:[{a:'Depreciation expense',s:'dr'},{a:'Accumulated depreciation',s:'cr'}]},
+fa_sale:{l:'FA \u2014 Disposal (sale)',d:'Sell asset \u2014 remove from books, record gain.',e:[{a:'Bank / cash',s:'dr'},{a:'Accumulated depreciation',s:'dr'},{a:'Fixed asset',s:'cr'},{a:'Gain on disposal',s:'cr'}]},
+fa_scrap:{l:'FA \u2014 Disposal (scrap)',d:'Scrap asset \u2014 record loss on NBV.',e:[{a:'Accumulated depreciation',s:'dr'},{a:'Loss on disposal',s:'dr'},{a:'Fixed asset',s:'cr'}]},
+pj_hr:{l:'Project \u2014 Hours',d:'Labor hours to project cost.',e:[{a:'Project cost \u2014 hours',s:'dr'},{a:'Payroll allocation',s:'cr'}]},
+pj_exp:{l:'Project \u2014 Expense',d:'Project expenses (travel, fees).',e:[{a:'Project cost \u2014 expense',s:'dr'},{a:'Ledger / AP offset',s:'cr'}]},
+pj_item:{l:'Project \u2014 Item',d:'Inventory consumed on project.',e:[{a:'Project cost \u2014 item',s:'dr'},{a:'Inventory',s:'cr'}]},
+pj_rev:{l:'Project \u2014 Revenue recognition',d:'Accrue WIP revenue on fixed-price projects.',e:[{a:'WIP \u2014 accrued revenue',s:'dr'},{a:'Project revenue',s:'cr'}]},
+j_mv_in:{l:'Movement \u2014 Increase',d:'Add inventory, user-chosen offset.',e:[{a:'Inventory',s:'dr'},{a:'Offset account',s:'cr'}]},
+j_mv_out:{l:'Movement \u2014 Decrease',d:'Subtract inventory, user-chosen offset.',e:[{a:'Offset account',s:'dr'},{a:'Inventory',s:'cr'}]},
+j_adj_in:{l:'Adjustment \u2014 Increase',d:'Increase inventory, preconfigured P&L offset.',e:[{a:'Inventory',s:'dr'},{a:'Inventory profit',s:'cr'}]},
+j_adj_out:{l:'Adjustment \u2014 Decrease',d:'Decrease inventory, preconfigured P&L offset.',e:[{a:'Inventory loss',s:'dr'},{a:'Inventory',s:'cr'}]},
+j_cnt_s:{l:'Counting \u2014 Surplus',d:'Count found more than expected.',e:[{a:'Inventory',s:'dr'},{a:'Counting profit',s:'cr'}]},
+j_cnt_sh:{l:'Counting \u2014 Shortage',d:'Count found less than expected.',e:[{a:'Counting loss',s:'dr'},{a:'Inventory',s:'cr'}]},
+j_xfr:{l:'Transfer journal',d:'Instant move, no cost impact.',e:[{a:'Inventory (to WH)',s:'dr'},{a:'Inventory (from WH)',s:'cr'}]},
+j_bom:{l:'BOM journal',d:'Consume components, receive finished item.',e:[{a:'BOM consumption',s:'dr'},{a:'Inventory (components)',s:'cr'},{a:'Inventory (finished item)',s:'dr'},{a:'BOM production offset',s:'cr'}]},
+j_rv_up:{l:'Revaluation \u2014 Increase',d:'Write up inventory cost value.',e:[{a:'Inventory',s:'dr'},{a:'Revaluation profit',s:'cr'}]},
+j_rv_dn:{l:'Revaluation \u2014 Decrease',d:'Write down inventory cost value.',e:[{a:'Revaluation loss',s:'dr'},{a:'Inventory',s:'cr'}]},
+gl_jnl:{l:'General journal',d:'Manual GL-to-GL posting.',e:[{a:'GL account (debit)',s:'dr'},{a:'GL account (credit)',s:'cr'}]},
+gl_fx:{l:'FX revaluation',d:'Revalue foreign currency balances.',e:[{a:'Unrealized FX gain/loss',s:'dr'},{a:'FX reval. offset',s:'cr'}]},
+};
+
+let txns=[],idc=0;
+function fm(n){return '$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function showD(){const t=document.getElementById('oType').value,b=document.getElementById('dB');if(!t){b.innerHTML='';return;}const p=D[t];b.innerHTML=`<div class="dbox"><h4>${p.l}</h4><p>${p.d}</p><div style="margin-top:8px">${p.e.map(e=>`<span class="ec ${e.s}">${e.s.toUpperCase()}: ${e.a}</span>`).join(' ')}</div></div>`;}
+
+function add(){const t=document.getElementById('oType').value,a=parseFloat(document.getElementById('amt').value);if(!t){document.getElementById('oType').focus();return;}if(!a||a<=0){document.getElementById('amt').focus();return;}txns.push({id:++idc,type:t,label:D[t].l,amount:a,entries:D[t].e.map(e=>({...e,amount:a}))});document.getElementById('amt').value='';render();}
+function rm(id){txns=txns.filter(t=>t.id!==id);render();}
+function clr(){txns=[];document.getElementById('dB').innerHTML='';render();}
+
+function render(){rChips();rT();rJ();rTB();rFS();}
+
+function rChips(){const el=document.getElementById('cL');if(!txns.length){el.innerHTML='';return;}el.innerHTML=txns.map(t=>`<span class="chip"><span>${t.label}</span><span class="a">${fm(t.amount)}</span><span class="x" onclick="rm(${t.id})">&times;</span></span>`).join('');}
+
+function rT(){const el=document.getElementById('tG');if(!txns.length){el.innerHTML='<div class="empty" style="grid-column:1/-1">Add a transaction above to generate T-accounts</div>';return;}const ac={};txns.forEach(t=>{t.entries.forEach(e=>{if(!ac[e.a])ac[e.a]={dr:[],cr:[]};ac[e.a][e.s].push({l:t.label,a:e.amount});});});
+el.innerHTML=Object.entries(ac).map(([n,d])=>{const dt=d.dr.reduce((s,e)=>s+e.a,0),ct=d.cr.reduce((s,e)=>s+e.a,0);const m=A[n]||{};const bg=m.fs==='bs'?'<span class="fb">BS</span>':m.fs==='pnl'?'<span class="fb">P&L</span>':'';const dr=d.dr.map(e=>`<div class="te dr"><span class="el" title="${e.l}">${e.l}</span><span class="ea">${fm(e.a)}</span></div>`).join('');const cr=d.cr.map(e=>`<div class="te cr"><span class="el" title="${e.l}">${e.l}</span><span class="ea">${fm(e.a)}</span></div>`).join('');return `<div class="ta"><div class="th">${n}${bg}</div><div class="tl"><span>DR</span><span>CR</span></div><div class="tb"><div class="tL">${dr||'<div style="height:18px"></div>'}</div><div class="tR">${cr||'<div style="height:18px"></div>'}</div></div><div class="tt"><div class="tLt">${dt?fm(dt):'\u2014'}</div><div class="tRt">${ct?fm(ct):'\u2014'}</div></div></div>`;}).join('');}
+
+function rJ(){const el=document.getElementById('jL');if(!txns.length){el.innerHTML='<div class="empty">No entries yet \u2014 add transactions in the builder tab</div>';return;}
+let h='<table class="jt"><thead><tr><th>#</th><th>Transaction</th><th>Account</th><th>Debit</th><th>Credit</th><th>Statement</th></tr></thead><tbody>';
+let row=1;txns.forEach(t=>{t.entries.forEach(e=>{const m=A[e.a]||{};const badge=m.fs==='bs'?'<span class="badge-bs">BS</span>':m.fs==='pnl'?'<span class="badge-pl">P&L</span>':'';h+=`<tr><td>${row++}</td><td>${t.label}</td><td>${e.a} ${badge}</td><td class="dr-r">${e.s==='dr'?fm(e.amount):''}</td><td class="cr-r">${e.s==='cr'?fm(e.amount):''}</td><td>${m.s||''}</td></tr>`;});});
+h+='</tbody></table>';el.innerHTML=h;}
+
+function rTB(){const el=document.getElementById('tbL');if(!txns.length){el.innerHTML='<div class="empty">No entries yet \u2014 add transactions in the builder tab</div>';return;}
+const ac={};txns.forEach(t=>{t.entries.forEach(e=>{if(!ac[e.a])ac[e.a]={dr:0,cr:0};if(e.s==='dr')ac[e.a].dr+=e.amount;else ac[e.a].cr+=e.amount;});});
+let h='<table class="tbt"><thead><tr><th>Account</th><th>Debit</th><th>Credit</th></tr></thead><tbody>';let totDr=0,totCr=0;
+Object.entries(ac).sort((a,b)=>a[0].localeCompare(b[0])).forEach(([n,d])=>{const m=A[n]||{};const badge=m.fs==='bs'?'<span class="badge-bs">BS</span>':m.fs==='pnl'?'<span class="badge-pl">P&L</span>':'';totDr+=d.dr;totCr+=d.cr;h+=`<tr><td>${n} ${badge}</td><td class="dr-v">${d.dr?fm(d.dr):'\u2014'}</td><td class="cr-v">${d.cr?fm(d.cr):'\u2014'}</td></tr>`;});
+h+=`<tr class="tot"><td>Total</td><td class="dr-v">${fm(totDr)}</td><td class="cr-v">${fm(totCr)}</td></tr>`;
+const balanced=Math.abs(totDr-totCr)<0.01;h+=`<tr><td colspan="3" style="text-align:center;padding:10px;font-weight:600;color:${balanced?'var(--dr)':'#A32D2D'}">${balanced?'\u2705 Trial balance is balanced (DR = CR)':'\u26A0\uFE0F Out of balance by '+fm(Math.abs(totDr-totCr))}</td></tr>`;
+h+='</tbody></table>';el.innerHTML=h;}
+
+function rFS(){const el=document.getElementById('fsG');if(!txns.length){el.innerHTML='<div class="fc"><div class="ft bs">Balance sheet</div><div class="empty">No entries yet</div></div><div class="fc"><div class="ft pl">Profit & loss</div><div class="empty">No entries yet</div></div>';return;}
+const bA={},pA={};txns.forEach(t=>{t.entries.forEach(e=>{const m=A[e.a];if(!m)return;const tgt=m.fs==='bs'?bA:pA;if(!tgt[e.a])tgt[e.a]={s:m.s,n:m.n,net:0};tgt[e.a].net+=(e.s==='dr'?e.amount:-e.amount);});});
+function rc(title,accts,isPnl,cls){const secs={};Object.entries(accts).forEach(([n,d])=>{if(!secs[d.s])secs[d.s]=[];let a=d.net;if(d.n==='cr')a=-a;secs[d.s].push({name:n,amount:a});});const order=isPnl?['Revenue','Expenses']:['Assets','Liabilities'];let h=`<div class="fc"><div class="ft ${cls}">${title}</div>`,rT=0,eT=0;
+order.forEach(sec=>{const items=secs[sec]||[];if(!items.length)return;const st=items.reduce((s,i)=>s+i.amount,0);if(isPnl){if(sec==='Revenue')rT=st;else eT=st;}h+=`<div style="margin-bottom:10px"><div class="fsl">${sec}</div>`;items.forEach(i=>{const c=i.amount>=0?'pos':'neg';h+=`<div class="fr"><span>${i.name}</span><span class="fv ${c}">${i.amount<0?'-':''}${fm(i.amount)}</span></div>`;});h+=`<div class="fd"></div><div class="fr"><span style="font-weight:700">Total ${sec}</span><span class="fv" style="font-weight:700">${st<0?'-':''}${fm(st)}</span></div></div>`;});
+if(isPnl){const ni=rT-eT;const c=ni>=0?'pos':'neg';h+=`<div class="ftr g"><span>Net income</span><span class="fv ${c}">${ni<0?'-':''}${fm(ni)}</span></div>`;}h+='</div>';return h;}
+el.innerHTML=rc('Balance sheet',bA,false,'bs')+rc('Profit & loss',pA,true,'pl');}
+</script>
+</body>
+</html>
